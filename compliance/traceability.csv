@@ -44,3 +44,8 @@ R-MASTER-01,Route master chat through the configured agent graph and report read
 R-HF-01,Use an optional local-only pretrained causal-LM with per-agent LoRA adapters and graph-driven inference,Local pretrained model integration,test_local_backbone_training_and_chat_use_the_bounded_agent_graph
 R-HF-02,Pass graph messages as differentiable continuous soft-prefix embeddings,Local pretrained soft-prefix graph,test_soft_prefix_graph_backpropagates_through_gates_and_context
 R-HF-03,Optimize verifier-scored candidate groups with group-relative advantages and frozen-base KL,Local pretrained GRPO,test_local_backbone_runs_verifier_scored_group_relative_episode
+R-HF-04,Format model inputs with the local checkpoint's chat template when available,Local pretrained chat interface,test_chat_generation_applies_available_model_chat_template
+R-HF-05,Pass earlier generated agent messages to later pretrained agents through bounded graph-conditioned prompts,Pretrained graph agent communication,test_pretrained_graph_passes_earlier_agent_messages_forward
+R-HF-06,Detect and reload per-agent LoRA adapters saved in PEFT's selected-adapter directory layout,Local pretrained adapter persistence,test_pretrained_adapter_detects_nested_peft_checkpoint
+R-HF-07,Respect the selected sequence length when chunking local pretrained-model training material,Local pretrained training controls,test_local_backbone_training_respects_requested_sequence_length
+R-MODEL-SETUP-01,Download a revision-pinned public model and tokenizer explicitly to a user-selected local directory,Local model setup,test_model_download_uses_pinned_revision_and_selected_local_directory

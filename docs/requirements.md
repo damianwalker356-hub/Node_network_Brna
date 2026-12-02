@@ -26,3 +26,8 @@ Every test declares its requirement ID using both `@pytest.mark.req('ID')` and i
 - **R-HF-01 shall** optionally load a user-provided local causal-LM checkpoint without network access, attach a separately persisted LoRA adapter per agent, and route agent graph messages and reward updates through that backend while retaining the existing fallback.
 - **R-HF-02 shall** pass bounded directed graph messages to local causal-LM nodes as continuous soft-prefix embeddings, preserving automatic differentiation through graph transforms and edge gates.
 - **R-HF-03 shall** support grouped candidate optimization using deterministic task verifiers, group-relative advantages, and a KL penalty against the frozen base model.
+- **R-HF-04 shall** apply a checkpoint's tokenizer chat template to inference, context-encoding, and feedback-training prompts when one is available, and preserve plain-text prompts otherwise.
+- **R-HF-05 shall** include earlier agents' generated messages in later pretrained agents' graph-conditioned prompts, with a per-message size bound.
+- **R-HF-06 shall** detect and reload per-agent LoRA adapters persisted in PEFT's selected-adapter directory layout after process restart.
+- **R-HF-07 shall** use the requested sequence length to chunk local pretrained-model training material.
+- **R-MODEL-SETUP-01 shall** download a revision-pinned public model and tokenizer into a caller-selected local directory only when explicitly requested.

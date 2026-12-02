@@ -118,13 +118,25 @@ class LocalLoRABackbone:
                 config,
                 adapter_name="brna_bootstrap",
             )
-        if saved_adapter.is_dir():
+        if (saved_adapter / adapter_name / "adapter_config.json").is_file():
+            self.model.load_adapter(
+                str(saved_adapter),
+                adapter_name=adapter_name,
+                is_trainable=True,
+                subfolder=adapter_name,
+            )
+            self._trained_adapters.add(adapter_id)
+        elif (saved_adapter / "adapter_config.json").is_file():
             self.model.load_adapter(
                 str(saved_adapter),
                 adapter_name=adapter_name,
                 is_trainable=True,
             )
             self._trained_adapters.add(adapter_id)
+        elif saved_adapter.exists():
+            raise RuntimeError(
+                f"saved adapter checkpoint is incomplete: {saved_adapter}"
+            )
         else:
             self.model.add_adapter(adapter_name, config)
         self.adapter_names[adapter_id] = adapter_name
@@ -163,7 +175,7 @@ class LocalLoRABackbone:
             adapter_name = self.ensure_adapter(adapter_id, role)
             self.model.set_adapter(adapter_name)
         encoded = self.tokenizer(
-            prompt,
+            self._format_chat_prompt(prompt),
             return_tensors="pt",
             truncation=True,
             max_length=MAX_BACKBONE_SEQUENCE_LENGTH,
@@ -215,12 +227,21 @@ class LocalLoRABackbone:
             skip_special_tokens=True,
         ).strip()
 
+    def _format_chat_prompt(self, prompt: str) -> str:
+        if not getattr(self.tokenizer, "chat_template", None):
+            return prompt
+        return self.tokenizer.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+
     def encode_context_tensor(self, text: str, *, adapter_id: str, role: str):
         self._validate_prompt(text)
         adapter_name = self.ensure_adapter(adapter_id, role)
         self.model.set_adapter(adapter_name)
         encoded = self.tokenizer(
-            text,
+            self._format_chat_prompt(text),
             return_tensors="pt",
             truncation=True,
             max_length=MAX_BACKBONE_SEQUENCE_LENGTH,
@@ -352,7 +373,7 @@ class LocalLoRABackbone:
         adapter_name = self.ensure_adapter(adapter_id, role)
         self.model.set_adapter(adapter_name)
         encoded = self.tokenizer(
-            text,
+            self._format_chat_prompt(text),
             return_tensors="pt",
             truncation=True,
             max_length=MAX_BACKBONE_SEQUENCE_LENGTH,
@@ -377,8 +398,18 @@ class LocalLoRABackbone:
         *,
         epochs: int = 1,
         learning_rate: float = 2e-4,
+        sequence_length: int = 256,
     ) -> list[float]:
         self._validate_training_text(text, epochs, learning_rate)
+        if (
+            isinstance(sequence_length, bool)
+            or not isinstance(sequence_length, int)
+            or not 8 <= sequence_length <= MAX_BACKBONE_SEQUENCE_LENGTH
+        ):
+            raise ValueError(
+                f"sequence_length must be a whole number from 8 to "
+                f"{MAX_BACKBONE_SEQUENCE_LENGTH}"
+            )
         adapter_name = self.ensure_adapter(adapter_id, role)
         self.model.set_adapter(adapter_name)
         encoded = self.tokenizer(
@@ -388,12 +419,12 @@ class LocalLoRABackbone:
         all_ids = encoded["input_ids"]
         chunks = [
             all_ids[
-                :, start : start + MAX_BACKBONE_SEQUENCE_LENGTH
+                :, start : start + sequence_length
             ].to(self.device)
             for start in range(
                 0,
                 all_ids.shape[1] - 1,
-                MAX_BACKBONE_SEQUENCE_LENGTH - 1,
+                sequence_length - 1,
             )
         ]
         if not chunks:
@@ -458,7 +489,7 @@ class LocalLoRABackbone:
         ):
             raise ValueError("learning_rate must be finite and in (0, 0.01]")
         prompt_ids = self.tokenizer(
-            prompt,
+            self._format_chat_prompt(prompt),
             return_tensors="pt",
             truncation=True,
             max_length=MAX_BACKBONE_SEQUENCE_LENGTH,
@@ -637,7 +668,7 @@ class LocalLoRABackbone:
         kl_beta: float,
     ):
         prompt_ids = self.tokenizer(
-            prompt,
+            self._format_chat_prompt(prompt),
             return_tensors="pt",
             truncation=True,
             max_length=MAX_BACKBONE_SEQUENCE_LENGTH,
@@ -695,9 +726,20 @@ class LocalLoRABackbone:
 
     def has_trained_adapter(self, adapter_id: str) -> bool:
         return adapter_id in self._trained_adapters or (
-            (self.adapter_directory / adapter_id / "adapter_config.json").is_file()
+            (
+                self.adapter_directory
+                / adapter_id
+                / f"node_{adapter_id}"
+                / "adapter_config.json"
+            ).is_file()
             and any(
-                (self.adapter_directory / adapter_id / filename).is_file()
+                (
+                    self.adapter_directory
+                    / adapter_id
+                    / f"node_{adapter_id}"
+                    / filename
+                ).is_file()
+                or (self.adapter_directory / adapter_id / filename).is_file()
                 for filename in ("adapter_model.safetensors", "adapter_model.bin")
             )
         )

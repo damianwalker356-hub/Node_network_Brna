@@ -12,7 +12,7 @@ The evidence currently available is limited to a toy backbone and one synthetic 
 
 An installable, local-first browser studio is in [`web/`](web/). BRNA message-passing networks are the default, with configurable nodes, per-node features, hidden width, message-passing hops, readout node, in-degree, outputs, and communication mode. Dense networks remain optional. Both families support supervised training, evolutionary weight search, and contextual reward updates. Model import/export and browser-local save are included.
 
-The [GitHub Pages app](https://damianwalker356-hub.github.io/Node_network_Brna/web/) is static but can train and run a compact character n-gram generator directly in your browser; no separate server or install is required. Its model and training text stay in that browser profile. The optional Python-backed service still supports its small character RNN by default. It can also use an already-downloaded local Hugging Face causal model with per-agent LoRA adapters; this is opt-in and does not download weights. In that backend, graph-produced continuous soft-prefix embeddings are prepended to each node's prompt embeddings, and their graph can receive gradients from generated-token policy objectives. This optional implementation has not been validated against a real checkpoint in this environment.
+The [GitHub Pages app](https://damianwalker356-hub.github.io/Node_network_Brna/web/) is static but can train and run a compact character n-gram generator directly in your browser; no separate server or install is required. Its model and training text stay in that browser profile. The optional Python-backed service still supports its small character RNN by default. It can also use an already-downloaded local Hugging Face causal model with per-agent LoRA adapters; this is opt-in and does not download weights. In that backend, graph-produced continuous soft-prefix embeddings are prepended to each node's prompt embeddings, earlier agents' text outputs are available to later agents, and the graph can receive gradients from generated-token policy objectives. A real 135M-parameter checkpoint has passed a two-node training, adapter-reload, and arithmetic smoke test; this is not a capability or performance benchmark.
 
 The browser-only model accepts `.txt` and `.md` training text directly. With the optional Python server running, the app also accepts `.docx` and `.pdf` for on-device extraction and trains its Python model. Legacy `.doc` and RTF files are rejected explicitly. Uploaded data is not network-egressed by the application.
 
@@ -29,10 +29,18 @@ To opt into the pretrained backend, install its optional dependencies and point 
 
 ```bash
 python -m pip install -e '.[llm]'
-brna-studio --backbone-dir /path/to/local/huggingface-model --backbone-device auto
+brna-download-model --output ~/.cache/brna/models/smollm2-135m-instruct
+brna-studio --backbone-dir ~/.cache/brna/models/smollm2-135m-instruct --backbone-device auto
 ```
 
-`--backbone-device` accepts `auto`, `cpu`, or `cuda`; `BRNA_BACKBONE_DIR` can provide the directory instead of the flag. Model and tokenizer loading use local files only. The project includes no downloader and does not fetch model weights. Training updates LoRA adapters on local text; interactive reward feedback applies a token-level REINFORCE update. The optional `/api/agents/grpo-episode` route performs small-group verifier-scored updates using the continuous graph prefix, group-relative advantages, and a frozen-base KL penalty. This is not instruction-tuned SFT on arbitrary plain text or a full end-to-end RL system. Hardware fit and output quality depend on the selected model, sequence length, and available memory.
+For a CPU-only installation, install the CPU wheel before the project extra:
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple 'torch==2.6.0+cpu'
+python -m pip install -e '.[llm]'
+```
+
+`brna-download-model` downloads Hugging FaceTB's 135M-parameter SmolLM2 Instruct checkpoint at pinned revision `12fd25f77366fa6b3b4b768ec3050bf629380bac`; its model card declares Apache-2.0. Downloading is explicit and stores the files locally; app startup and inference never fetch weights. `--backbone-device` accepts `auto`, `cpu`, or `cuda`; `BRNA_BACKBONE_DIR` can provide the directory instead of the flag. Training updates per-agent LoRA adapters on local text; pretrained graph turns pass earlier agents' bounded text outputs to later agents as well as graph-conditioned soft prefixes. Interactive reward feedback applies a token-level REINFORCE update. The optional `/api/agents/grpo-episode` route performs small-group verifier-scored updates using the continuous graph prefix, group-relative advantages, and a frozen-base KL penalty. This is not instruction-tuned SFT on arbitrary plain text or a full end-to-end RL system. Hardware fit and output quality depend on the selected model, sequence length, and available memory.
 
 The page can generate seeded arithmetic and leg-counting examples, train every current node on them, or run one task against Reasoning Gym's answer verifier and apply the result as episodic reward. It does not download a static corpus. The GitHub Pages app cannot access this Python-hosted Reasoning Gym task generator.
 

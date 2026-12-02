@@ -118,6 +118,7 @@ class AgentNetwork:
                     role,
                     self.shared_corpus,
                     epochs=1,
+                    sequence_length=MAX_SEQUENCE_LENGTH,
                 )
         self.nodes.append(node)
         self._save_node(node)
@@ -255,6 +256,7 @@ class AgentNetwork:
                     text,
                     epochs=epochs,
                     learning_rate=learning_rate,
+                    sequence_length=sequence_length,
                 )
                 node.backbone_trained_characters += len(text) * epochs
             self._save_node(node)

@@ -1,0 +1,100 @@
+{
+  "timestamp_utc": "20261202T044803Z",
+  "model": {
+    "id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "license": "Apache-2.0 (model-card metadata)",
+    "weights_bytes": 269060552,
+    "weights_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "local_directory": "/home/codespace/.cache/brna/models/smollm2-135m-instruct"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.49.0",
+    "peft": "0.14.0",
+    "huggingface_hub": "0.29.3",
+    "device": "cpu",
+    "cuda_available": false,
+    "memory_context": "Shared 7.8 GiB host; about 1.5 GiB available at final check."
+  },
+  "experiment": {
+    "seed": 2026,
+    "nodes": 2,
+    "epochs": 1,
+    "learning_rate": 0.0001,
+    "lora_rank": 8,
+    "training_text_characters": 68,
+    "prompt": "What is 2 + 2? Reply with only the integer.",
+    "max_new_tokens": 12,
+    "note": "The recorded real-model training preceded the sequence_length propagation fix; requested chunk sizing is separately covered by a test."
+  },
+  "observations": [
+    {
+      "stage": "Base checkpoint before adapter training",
+      "output": "2 + 2 = 4",
+      "answer_check": true
+    },
+    {
+      "stage": "Initial graph path before message propagation fix",
+      "output": "The final result is an integer.",
+      "answer_check": false,
+      "finding": "The later agent did not receive the earlier agent's generated text."
+    },
+    {
+      "stage": "Graph path after fix and fresh-process adapter reload",
+      "adapter_checkpoints_detected_before_loading": [
+        true,
+        true
+      ],
+      "adapter_checkpoints_loaded": [
+        true,
+        true
+      ],
+      "agent_outputs": [
+        "2 + 2 = 4",
+        "4"
+      ],
+      "later_agent_received_prior_output": true,
+      "master_graph_response": "4",
+      "answer_check": true
+    },
+    {
+      "stage": "StudioService master-chat smoke",
+      "backend": "local-pretrained-agent-graph",
+      "ready": true,
+      "trained_nodes": 2,
+      "response": "4",
+      "answer_check": true
+    }
+  ],
+  "verification": {
+    "python_tests": "68 passed, 1 deselected",
+    "ruff_modified_python_files": "passed",
+    "ruff_repository_wide": "77 findings remain in repository-wide lint; modified Python files pass scoped lint.",
+    "commands": [
+      ".venv-3.12/bin/python -m pytest -q",
+      ".venv-3.12/bin/python -m ruff check <modified Python files>"
+    ],
+    "repeat_after_sequence_length_change": "Interrupted with SIGTERM (exit 143) and no traceback in the shared runtime; sequence chunking is verified by the focused unit test."
+  },
+  "code_provenance": {
+    "base_commit": "1b0a98c46bf267d124efb9ac3c233db6917c2b85",
+    "working_tree": "Uncommitted changes; hashes below identify the final source state.",
+    "sha256": {
+      "src/brna/agent_graph.py": "8e2292ef579a94f3fcb88c5e5b8007196cdabad1d0e0160df8fc93544ece6d56",
+      "src/brna/agent_network.py": "e3145a9e4e8701259d5500d45cb94df391f5bf72f427bcf2aa2d1fa797ad4380",
+      "src/brna/hf_adapter.py": "a217d7f7a35eb5490ae54091f1209ccecbfc2aa86d4b03f844ae7abad70defec",
+      "src/brna/model_setup.py": "3ff97f3e542654d30909ee61baad76237f08944a6673cb8a15500796b0fd5bcc",
+      "src/brna/server.py": "0e899d0d5bc22ae1b6b9b04d9ef84054b2311bded399f54e8d467bbf7cbc70e3",
+      "tests/test_agent_graph.py": "c52524c13d1d46b9e98dbcf2e8bd38e8628bcf27362afc1a253bf444db9181f4",
+      "tests/test_hf_adapter.py": "ea6ef205986b4efd0cb92acdcb7079c918d8e7da68711a0fafc9dc375a8cd3f6",
+      "tests/test_studio_server.py": "e31bf85e24f908dc4c9fb21adf52f0dd7db2e520ec4b9cbf2bb00038e84b8012"
+    }
+  },
+  "limitations": [
+    "This is one tiny arithmetic smoke task on a 135M-parameter model, not an accuracy, equal-compute, scientific, or production benchmark.",
+    "The configured agent graph supports at most eight nodes; it is not sized for brain-scale networks.",
+    "The broader software prototype does not establish institutional, NASA, SpaceX, CERN, or MIT readiness."
+  ]
+}

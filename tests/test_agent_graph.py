@@ -227,6 +227,60 @@ def test_agent_graph_bridge_runs_user_models_then_returns_policy_actions(tmp_pat
     ] == [count + 1 for count in initial_updates]
 
 
+@pytest.mark.req("R-HF-05")
+def test_pretrained_graph_passes_earlier_agent_messages_forward(tmp_path):
+    class FakePrefixGraph:
+        def __call__(self, context_states):
+            node_count = len(context_states)
+            return {
+                "latents": np.zeros((node_count, 8)),
+                "prefix_embeddings": np.zeros((node_count, 1, 4)),
+            }
+
+    class FakeBackbone:
+        hidden_size = 4
+
+        def __init__(self):
+            self.generated_prompts = []
+
+        def ensure_adapter(self, adapter_id, role):
+            return f"node_{adapter_id}"
+
+        def create_soft_prefix_graph(self, **kwargs):
+            return FakePrefixGraph()
+
+        def encode_context_tensor(self, text, *, adapter_id, role):
+            return np.asarray([len(text), 1, 0, 0], dtype=float)
+
+        def stack_contexts(self, contexts):
+            return np.stack(contexts)
+
+        def tensor_to_numpy(self, values):
+            return np.asarray(values)
+
+        def generate(self, prompt, **kwargs):
+            self.generated_prompts.append(prompt)
+            if "Prior agent messages:" in prompt:
+                return "The answer is verified: 42."
+            return "The first agent computed 42."
+
+    backbone = FakeBackbone()
+    agents = AgentNetwork(tmp_path, seed=51, backbone=backbone)
+    agents.create_node("Analyst", "Derive an answer.")
+    agents.create_node("Verifier", "Check prior work.")
+    for node in agents.nodes:
+        node.backbone_trained_characters = 1
+    bridge = AgentGraphBridge(agents, latent_size=8, seed=52, hops=1)
+
+    result = bridge.think("What is 6 times 7?", max_new_tokens=8)
+
+    assert "Prior agent messages:" not in backbone.generated_prompts[0]
+    assert "Analyst (Derive an answer.): The first agent computed 42." in (
+        backbone.generated_prompts[1]
+    )
+    assert result["response"] == "The answer is verified: 42."
+
+
 def _probabilities(logits):
     shifted = logits - np.max(logits)
     values = np.exp(shifted)

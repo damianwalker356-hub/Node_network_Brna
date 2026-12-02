@@ -469,6 +469,7 @@ class StudioService:
                     text,
                     epochs=epochs,
                     learning_rate=learning_rate,
+                    sequence_length=sequence_length,
                 )
             return {
                 "trained": True,
@@ -553,6 +554,7 @@ class StudioService:
                     text,
                     epochs=epochs,
                     learning_rate=learning_rate,
+                    sequence_length=sequence_length,
                 )
             return {
                 "trained": True,

@@ -538,6 +538,7 @@ def test_local_backbone_training_and_chat_use_the_bounded_agent_graph(
             self.adapter_directory = adapter_directory
             self.trained = set()
             self.prefixes_seen = []
+            self.training_sequence_lengths = []
 
         def create_soft_prefix_graph(
             self, *, node_count, adjacency, latent_size, hops, seed
@@ -548,9 +549,17 @@ def test_local_backbone_training_and_chat_use_the_bounded_agent_graph(
             return f"node_{adapter_id}"
 
         def train_text(
-            self, adapter_id, role, text, *, epochs=1, learning_rate=2e-4
+            self,
+            adapter_id,
+            role,
+            text,
+            *,
+            epochs=1,
+            learning_rate=2e-4,
+            sequence_length=256,
         ):
             self.trained.add(adapter_id)
+            self.training_sequence_lengths.append(sequence_length)
             return [0.4] * epochs
 
         def generate(
@@ -625,6 +634,7 @@ def test_local_backbone_training_and_chat_use_the_bounded_agent_graph(
         {"text": "Useful local training material.", "epochs": 2}
     )
     assert training["trained_nodes"] == 1
+    assert service.backbone.training_sequence_lengths == [96]
     assert service.health()["model"]["backend"] == "local-pretrained-causal-lm"
 
     result = service.chat("Summarize this research.")
@@ -671,7 +681,14 @@ def test_local_backbone_runs_verifier_scored_group_relative_episode(
             return f"node_{adapter_id}"
 
         def train_text(
-            self, adapter_id, role, text, *, epochs=1, learning_rate=2e-4
+            self,
+            adapter_id,
+            role,
+            text,
+            *,
+            epochs=1,
+            learning_rate=2e-4,
+            sequence_length=256,
         ):
             return [0.4] * epochs
 

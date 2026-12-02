@@ -21,6 +21,7 @@ MAX_LATENT_SIZE = 128
 MAX_EPISODE_STEPS = 256
 MAX_CONTEXT_CHARACTERS = 4_000
 MAX_NODE_RESPONSE_TOKENS = 512
+MAX_PRIOR_AGENT_MESSAGE_CHARACTERS = 512
 
 
 def _bounded_vector(values: np.ndarray, size: int, max_norm: float, name: str) -> np.ndarray:
@@ -887,26 +888,39 @@ class AgentGraphBridge:
             f"Role: {node.agent.role}\nTask: {prompt}\nResponse:"
             for node in self.nodes
         ]
-        context_states = backbone.stack_contexts(
-            [
-                backbone.encode_context_tensor(
+        context_state_values = [
+            backbone.encode_context_tensor(
+                context,
+                adapter_id=node.agent.agent_id,
+                role=node.agent.role,
+            )
+            for node, context in zip(self.nodes, contexts, strict=True)
+        ]
+        messages = []
+        for index, node in enumerate(self.nodes):
+            if messages:
+                prior_messages = "\n".join(
+                    f"{message.name} ({message.role}): "
+                    f"{message.text[:MAX_PRIOR_AGENT_MESSAGE_CHARACTERS]}"
+                    for message in messages
+                )
+                context = (
+                    f"Role: {node.agent.role}\nTask: {prompt}\n"
+                    f"Prior agent messages:\n{prior_messages}\nResponse:"
+                )
+                contexts[index] = context
+                context_state_values[index] = backbone.encode_context_tensor(
                     context,
                     adapter_id=node.agent.agent_id,
                     role=node.agent.role,
                 )
-                for node, context in zip(self.nodes, contexts, strict=True)
-            ]
-        )
-        graph_output = self.soft_prefix_graph(context_states)
-        prefixes = graph_output["prefix_embeddings"]
-        response_latents = backbone.tensor_to_numpy(graph_output["latents"])
-        messages = []
-        for index, (node, context) in enumerate(
-            zip(self.nodes, contexts, strict=True)
-        ):
+            context_states = backbone.stack_contexts(context_state_values)
+            graph_output = self.soft_prefix_graph(context_states)
+            prefixes = graph_output["prefix_embeddings"]
+            response_latents = backbone.tensor_to_numpy(graph_output["latents"])
             prefix = prefixes[index : index + 1]
             response = backbone.generate(
-                context,
+                contexts[index],
                 adapter_id=node.agent.agent_id,
                 role=node.agent.role,
                 max_new_tokens=max_new_tokens,
@@ -922,7 +936,7 @@ class AgentGraphBridge:
                     node.agent.role,
                     response,
                     response_latents[index],
-                    context,
+                    contexts[index],
                     prefix,
                     context_states,
                 )
@@ -944,7 +958,9 @@ class AgentGraphBridge:
                 for message in messages
             ],
             "action_logits": action_logits.tolist(),
-            "communication": "differentiable graph soft-prefix embeddings",
+            "communication": (
+                "differentiable graph soft-prefix embeddings and earlier agent outputs"
+            ),
         }
 
     def grpo_reasoning_episode(

@@ -19,6 +19,7 @@ llm = [
   "torch==2.6.0",
   "transformers==4.49.0",
   "peft==0.14.0",
+  "huggingface-hub==0.29.3",
 ]
 
 [project.scripts]
@@ -26,6 +27,7 @@ brna-run = "brna.experiment:main"
 brna-report = "brna.reporting:main"
 brna-studio = "brna.server:main"
 brna-hybrid-evaluate = "brna.hybrid_experiment:main"
+brna-download-model = "brna.model_setup:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
