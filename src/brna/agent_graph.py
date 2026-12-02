@@ -98,7 +98,8 @@ class BoundedLatentNode:
             or projection_input_size < 1
         ):
             raise ValueError("hidden_size must be a positive whole number")
-        digest = hashlib.sha256(agent.agent_id.encode("utf-8")).digest()
+        identity = f"{agent.seed}\0{agent.name}\0{agent.role}"
+        digest = hashlib.sha256(identity.encode("utf-8")).digest()
         projection_seed = (agent.seed ^ int.from_bytes(digest[:4], "little")) % 2**32
         rng = np.random.default_rng(projection_seed)
         self.projection = rng.normal(
@@ -1139,6 +1140,7 @@ class AgentGraphBridge:
             "max_episode_steps": self.policy.max_episode_steps,
             "baseline": self.policy.baseline,
             "episode_count": self.policy.episode_count,
+            "supervised_updates": self.trainer.update_count,
             "soft_prefix_enabled": self.soft_prefix_graph is not None,
         }
         target.with_suffix(target.suffix + ".json").write_text(
@@ -1193,6 +1195,7 @@ class AgentGraphBridge:
         )
         baseline = metadata["baseline"]
         episode_count = metadata["episode_count"]
+        supervised_updates = metadata.get("supervised_updates", 0)
         if (
             isinstance(baseline, bool)
             or not isinstance(baseline, (int, float))
@@ -1200,6 +1203,9 @@ class AgentGraphBridge:
             or isinstance(episode_count, bool)
             or not isinstance(episode_count, int)
             or episode_count < 0
+            or isinstance(supervised_updates, bool)
+            or not isinstance(supervised_updates, int)
+            or supervised_updates < 0
         ):
             raise ValueError("agent graph policy metadata is invalid")
         policy.baseline = float(baseline)
@@ -1226,4 +1232,5 @@ class AgentGraphBridge:
                 raise ValueError(f"could not read soft-prefix graph checkpoint: {exc}") from exc
         self.graph = graph
         self.trainer = DifferentiableGraphGateTrainer(graph)
+        self.trainer.update_count = supervised_updates
         self.policy = policy

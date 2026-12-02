@@ -160,7 +160,7 @@
 
         <section class="page" id="page-conversation" data-page-panel="conversation">
           <div class="page-heading">
-            <div><p class="eyebrow">BRNA / CONVERSATIONAL LEARNING</p><h1>Teach by conversation</h1><p>Add examples to a local dialogue memory, then test retrieval with a new prompt.</p></div>
+            <div><p class="eyebrow">BRNA / CONVERSATIONAL LEARNING</p><h1>Teach by conversation</h1><p>Teach explicit responses. With agent nodes built, training updates those nodes and chat runs through their gated graph brain.</p></div>
           </div>
           <div class="conversation-grid">
             <div class="panel">
@@ -173,11 +173,11 @@
               <p id="teachStatus" class="status-message" role="status">Examples are stored on this device.</p>
             </div>
             <div class="panel">
-              <div class="panel-heading"><div><p class="eyebrow">TEST MEMORY</p><h2>Ask a question</h2></div><span id="exampleCount" class="metric-chip">0 examples</span></div>
+              <div class="panel-heading"><div><p class="eyebrow">MASTER CHAT</p><h2>Ask a question</h2></div><span id="exampleCount" class="metric-chip">0 examples</span></div>
               <label class="field-label" for="chatPrompt">Your prompt</label>
               <textarea id="chatPrompt" class="text-input text-area" rows="3" maxlength="1000" placeholder="Ask about something you taught."></textarea>
               <button id="askMemory" class="button button-secondary" type="button">Ask local model</button>
-              <div id="chatResponse" class="chat-response" aria-live="polite">When connected, the local server retrieves taught answers or generates experimental text.</div>
+              <div id="chatResponse" class="chat-response" aria-live="polite">With a trained agent network, the local server generates through its gated graph brain. Without agent nodes, it uses the legacy local model or taught-example retrieval.</div>
             </div>
           </div>
           <div class="panel">

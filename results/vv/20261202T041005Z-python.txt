@@ -1,0 +1,66 @@
+.....................ss.......................................           [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_agent_graph.py::test_user_language_agents_emit_bounded_role_conditioned_latents
+PASSED tests/test_agent_graph.py::test_seeded_agent_configuration_reproduces_latents_across_builds
+PASSED tests/test_agent_graph.py::test_differentiable_graph_trainer_updates_edge_gates_and_persists
+PASSED tests/test_agent_graph.py::test_differentiable_gate_gradient_matches_finite_differences
+PASSED tests/test_agent_graph.py::test_closed_loop_policy_optimizer_applies_discounted_episode_rewards
+PASSED tests/test_agent_graph.py::test_positive_and_negative_policy_advantages_move_action_probability
+PASSED tests/test_agent_graph.py::test_agent_graph_bridge_runs_user_models_then_returns_policy_actions
+PASSED tests/test_agent_learning.py::test_agent_source_round_trips_and_selects_weighted_action
+PASSED tests/test_agent_learning.py::test_agent_source_rejects_executable_python
+PASSED tests/test_agent_learning.py::test_conversation_memory_returns_only_explicitly_taught_answers
+PASSED tests/test_agent_learning.py::test_q_learning_applies_discounted_one_step_update
+PASSED tests/test_agent_learning.py::test_evolution_keeps_elite_and_repeats_with_same_seed
+PASSED tests/test_agent_learning.py::test_policy_and_q_learner_run_in_bounded_creature_environment
+PASSED tests/test_agent_network.py::test_positive_and_negative_episode_advantages_change_completion_likelihood
+PASSED tests/test_agent_network.py::test_agents_share_messages_learn_from_episode_feedback_and_persist
+PASSED tests/test_agent_network.py::test_agent_network_rejects_collective_thinking_without_trained_nodes
+PASSED tests/test_data_ingestion.py::test_extract_training_text_supports_text_and_docx
+PASSED tests/test_data_ingestion.py::test_extract_training_text_rejects_invalid_and_unsupported_inputs
+PASSED tests/test_data_ingestion.py::test_extract_training_text_supports_pdf
+PASSED tests/test_desktop_archive.py::test_desktop_archive_contains_only_packaged_application_files
+PASSED tests/test_desktop_archive.py::test_desktop_archive_rejects_missing_or_empty_builds
+PASSED tests/test_hybrid.py::test_closed_loop_uses_bounded_feedback_and_is_deterministic_without_noise
+PASSED tests/test_hybrid.py::test_translator_and_reservoir_gradients_match_finite_differences
+PASSED tests/test_hybrid.py::test_node_network_returns_correct_input_gradient_for_translator_training
+PASSED tests/test_hybrid.py::test_adaptive_translators_train_while_fixed_translators_remain_fixed
+PASSED tests/test_hybrid.py::test_experiment_pairs_task_data_and_marks_biological_hypothesis_unmeasured
+PASSED tests/test_hybrid.py::test_silicon_control_matches_hybrid_total_parameter_budget_exactly
+PASSED tests/test_language_model.py::test_training_reduces_loss_and_generates_known_characters
+PASSED tests/test_language_model.py::test_model_round_trip_preserves_parameters_and_generation
+PASSED tests/test_language_model.py::test_model_rejects_untrained_and_invalid_training_requests
+PASSED tests/test_proto.py::test_manual_gradient_numeric_check
+PASSED tests/test_proto.py::test_run_record_includes_required_metadata
+PASSED tests/test_proto.py::test_report_requires_limitations_and_all_declared_variants
+PASSED tests/test_reasoning_data.py::test_curated_reasoning_gym_tasks_generate_reproducible_verifiable_examples
+PASSED tests/test_reasoning_data.py::test_generated_dataset_trains_all_nodes_and_verifier_reward_updates_episode
+PASSED tests/test_report_artifact.py::test_committed_report_matches_results_records
+PASSED tests/test_studio_server.py::test_server_serves_studio_and_reports_model_status
+PASSED tests/test_studio_server.py::test_server_teaches_remembers_and_trains_local_model
+PASSED tests/test_studio_server.py::test_server_rejects_invalid_json_and_unknown_routes
+PASSED tests/test_studio_server.py::test_server_extracts_markdown_and_docx_for_training
+PASSED tests/test_studio_server.py::test_server_rejects_unsupported_and_malformed_uploads
+PASSED tests/test_studio_server.py::test_server_builds_trains_and_reinforces_collective_agent_network
+PASSED tests/test_studio_server.py::test_server_trains_agent_nodes_from_uploaded_markdown
+PASSED tests/test_studio_server.py::test_server_exposes_curated_reasoning_tasks_and_seeds_training
+PASSED tests/test_studio_server.py::test_server_trains_and_runs_user_agents_through_persisted_latent_graph
+PASSED tests/test_studio_server.py::test_master_brain_uses_agent_graph_for_chat_and_learning
+PASSED tests/test_studio_server.py::test_local_backbone_training_and_chat_use_the_bounded_agent_graph
+PASSED tests/test_studio_server.py::test_local_backbone_runs_verifier_scored_group_relative_episode
+PASSED tests/test_toy.py::test_T0_out_degree_is_bounded
+PASSED tests/test_toy.py::test_T1_message_norm_bound
+PASSED tests/test_toy.py::test_T2_runaway_control_is_finite_and_bounded
+PASSED tests/test_toy.py::test_T3_propagation_is_deterministic
+PASSED tests/test_toy.py::test_T4_gate_bounds
+PASSED tests/test_toy.py::test_T5_budget_cap
+PASSED tests/test_toy.py::test_T6_translator_latency
+PASSED tests/test_toy.py::test_T7_information_transfer
+PASSED tests/test_toy.py::test_T8_hop_limit
+PASSED tests/test_toy.py::test_T9_repeat_and_duplicate_edges_blocked
+PASSED tests/test_toy.py::test_no_forbidden_egress_imports
+PASSED tests/test_toy.py::test_each_requirement_and_test_is_traceable
+SKIPPED [1] tests/test_hf_adapter.py:12: could not import 'torch': No module named 'torch'
+SKIPPED [1] tests/test_hf_adapter.py:47: could not import 'torch': No module named 'torch'
+60 passed, 2 skipped, 1 deselected in 7.96s

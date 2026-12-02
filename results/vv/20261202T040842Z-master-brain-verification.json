@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-02T04:08:42Z",
+  "git_commit": "7da6c2793aae94e34b33b9c3715d9cbbac4b9b0c",
+  "git_dirty": true,
+  "seed": null,
+  "settings": {
+    "python_command": "PYTHONPATH=/tmp/brna-validation-py312-deps:src python3.12 -m pytest -q -rA",
+    "python_version": "3.12.3",
+    "numpy_version": "2.2.3",
+    "pypdf_version": "5.1.0",
+    "pytest_version": "8.3.5",
+    "reportlab_version": "4.3.1",
+    "ruff_version": "0.9.7",
+    "browser_command": "npm run test:web",
+    "python_addopts": "-ra -m 'not slow'",
+    "dependency_location": "temporary --target install; no project dependency changes"
+  },
+  "code_sha256": {
+    "README.md": "ae36073cb168fa3ac280f9d459d583116ffbf732918040010ed47bc1c62342b8",
+    "compliance/traceability.csv": "908df88a338b9500961accddbfb2c9035cf1a0b25642bb752da18c7312109e55",
+    "docs/integration_architecture.md": "2d3586b9274ce496031a6431c225119784d24e61fe4476c3ad1bada98c621929",
+    "docs/requirements.md": "70083f2b3258ecef30e9e4bec8b6c49580e16253a24d4c462134d8462516147b",
+    "results/README.md": "cc31f1b6f4294cca101867a99199d704d2d6c101ad80ea9a94651db202bb3d87",
+    "src/brna/agent_graph.py": "0a5483c9ce2e8727c4ab850471e676fdd081d8f583b6c5e90f9f54e7e695a45b",
+    "src/brna/server.py": "905d52b0954fcf99bcd8ba7add6d5386a30b813034abba1c9d4e60822f278bbb",
+    "tests/test_studio_server.py": "0f94d2413acec8d0d39caaf7a6aea3464d0d47e16dd1416d8e72184fe4a9d81d",
+    "web/app.js": "0ebb18ea27c5745d3c0d946fa2eb8e5c9db1132159949487c883883eff7ac17d",
+    "web/index.html": "660bca1888dde6f453c6f0e2239a7b03055a7822a9fd1eefc2186dfef89a092a"
+  },
+  "results": {
+    "python": {
+      "passed": 59,
+      "skipped": 2,
+      "deselected": 1,
+      "failed": 0,
+      "raw_output": "results/vv/20261202T040842Z-python.txt"
+    },
+    "browser": {
+      "passed": 12,
+      "failed": 0,
+      "raw_output": "results/vv/20261202T040820Z-web.txt"
+    },
+    "ruff": {
+      "passed": true,
+      "raw_output": "results/vv/20261202T040820Z-ruff.txt"
+    },
+    "master_chat_smoke": {
+      "executed": true,
+      "source": "agent-network-brain",
+      "response_nonempty": true,
+      "simple_factual_task_correct": false,
+      "note": "Scratch character agents emitted non-semantic text; no language-capability claim is supported.",
+      "python_version": "3.14.2",
+      "numpy_version": "2.5.5"
+    }
+  },
+  "limitations": [
+    "Torch, Transformers, PEFT, and a local pretrained checkpoint were unavailable; two optional HF tests were skipped.",
+    "The scratch-model master path executed but failed a simple factual answer check.",
+    "No equal-compute language-model baseline was evaluated because this run did not produce a capable master response.",
+    "The slow-marked test was deselected by repository defaults.",
+    "No independent software assurance, NPR compliance determination, or biological result was produced."
+  ]
+}

@@ -1,0 +1,24 @@
+
+> test:web
+> node --test web/*.test.js
+
+✔ architecture parameter count and model JSON round-trip (5.109748ms)
+✔ supervised gradient training lowers XOR loss (82.922828ms)
+✔ BRNA message-passing default matches the prototype and round-trips (27.640212ms)
+✔ message-passing networks train, evolve, and learn from reward feedback (44.025216ms)
+✔ communication-off ablation leaves learned gate weights unchanged (0.84292ms)
+✔ invalid inputs and datasets fail explicitly (0.809117ms)
+✔ evolution preserves best candidate and reproduces deterministically (1.932269ms)
+✔ policy learning moves probability toward a rewarded action (1.557752ms)
+✔ conversation learning retrieves taught responses and does not invent answers (1.881746ms)
+✔ browser model trains from text and generates only learned characters (2.675093ms)
+✔ browser model preserves its local training data when restored (1.62618ms)
+✔ browser model rejects invalid training and generation requests (0.982971ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 387.747447

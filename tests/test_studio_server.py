@@ -366,6 +366,142 @@ def test_server_trains_and_runs_user_agents_through_persisted_latent_graph(
     assert restored["reward_baseline"] == pytest.approx(0.8)
 
 
+@pytest.mark.req("R-MASTER-01")
+def test_master_brain_uses_agent_graph_for_chat_and_learning(running_server, tmp_path):
+    """R-MASTER-01: build, train, and inspect a master backed by agent nodes."""
+    status, initial = _request(running_server, "/api/master")
+    assert status == 200
+    assert initial["built"] is False
+    assert initial["ready"] is False
+    with pytest.raises(urllib.error.HTTPError) as error:
+        _request(running_server, "/api/master/chat", {"prompt": "hello"})
+    assert error.value.code == 409
+
+    for name, role in (
+        ("Researcher", "Analyze the supplied information."),
+        ("Critic", "Check the response for consistency."),
+    ):
+        status, created = _request(
+            running_server,
+            "/api/agents/create",
+            {"name": name, "role": role, "hidden_size": 8},
+        )
+        assert status == 200
+        assert created["name"] == name
+
+    status, training = _request(
+        running_server,
+        "/api/agents/train",
+        {
+            "text": "Question: What is BRNA?\nAnswer: A research prototype.\n" * 4,
+            "epochs": 2,
+            "sequence_length": 32,
+        },
+    )
+    assert status == 200
+    assert training["trained_nodes"] == 2
+
+    status, ready = _request(running_server, "/api/master")
+    assert status == 200
+    assert ready["built"] is True
+    assert ready["ready"] is True
+    assert ready["brain"] == "gated-agent-network"
+    assert ready["trained_nodes"] == 2
+    assert ready["graph"]["active_edges"] > 0
+    assert ready["graph"]["action_policy_trained"] is False
+    assert ready["interface"]["inspectable_state"] == [
+        "messages",
+        "latents",
+        "action_logits",
+    ]
+
+    status, taught = _request(
+        running_server,
+        "/api/teach",
+        {"prompt": "What is BRNA?", "response": "A verified correction."},
+    )
+    assert status == 200
+    assert taught["agent_network"]["trained_nodes"] == 2
+
+    status, answer = _request(
+        running_server,
+        "/api/master/chat",
+        {"prompt": "What is BRNA?", "max_new_tokens": 8},
+    )
+    assert status == 200
+    assert answer["source"] == "agent-network-brain"
+    assert answer["response"]
+    assert answer["messages"][-1]["latent"]
+
+    status, default_chat = _request(
+        running_server,
+        "/api/chat",
+        {"prompt": "What is BRNA?", "max_new_tokens": 8},
+    )
+    assert status == 200
+    assert default_chat["source"] == "agent-network-brain"
+
+    before_upload = _request(running_server, "/api/agents")[1]["nodes"]
+    status, upload = _request(
+        running_server,
+        "/api/agents/upload",
+        {
+            "filename": "research.md",
+            "content_base64": base64.b64encode(
+                b"Uploaded evidence for the master network."
+            ).decode("ascii"),
+            "epochs": 1,
+            "sequence_length": 32,
+        },
+    )
+    assert status == 200
+    assert upload["trained_nodes"] == 2
+    assert upload["extracted_characters"] > 0
+    after_upload = _request(running_server, "/api/agents")[1]["nodes"]
+    assert all(
+        current["trained_characters"] > previous["trained_characters"]
+        for previous, current in zip(before_upload, after_upload, strict=True)
+    )
+
+    status, graph_training = _request(
+        running_server,
+        "/api/agents/graph/train",
+        {
+            "examples": [
+                {"contexts": ["research signal", "review signal"], "action": 0},
+                {"contexts": ["new evidence", "check evidence"], "action": 1},
+            ],
+            "epochs": 2,
+        },
+    )
+    assert status == 200
+    assert graph_training["updates"] == 2
+
+    status, _ = _request(running_server, "/api/agents/graph/episode/start", {})
+    assert status == 200
+    status, step = _request(
+        running_server,
+        "/api/agents/graph/step",
+        {"prompt": "Evaluate this research claim.", "max_new_tokens": 8},
+    )
+    assert status == 200
+    assert step["action"]["policy"] == "categorical-gated-graph"
+    status, reward = _request(
+        running_server,
+        "/api/agents/graph/reward",
+        {"reward": 0.8, "done": True},
+    )
+    assert status == 200
+    assert reward["episode_complete"] is True
+    assert reward["updated_steps"] == 1
+
+    restored = StudioService(tmp_path).master_status()
+    assert restored["ready"] is True
+    assert restored["graph"]["action_policy_trained"] is True
+    assert restored["graph"]["policy_episodes"] == 1
+    assert restored["graph"]["supervised_updates"] == 2
+
+
 @pytest.mark.req("R-HF-01")
 def test_local_backbone_training_and_chat_use_the_bounded_agent_graph(
     tmp_path, monkeypatch

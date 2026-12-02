@@ -130,6 +130,54 @@ class StudioService:
                 },
             }
 
+    def master_status(self) -> dict[str, Any]:
+        with self.lock:
+            nodes = self.agent_network.summaries()
+            trained_nodes = sum(node["trained_characters"] > 0 for node in nodes)
+            graph = None
+            if nodes:
+                bridge = self._get_agent_graph_bridge()
+                graph = {
+                    "latent_size": bridge.graph.latent_size,
+                    "hops": bridge.graph.hops,
+                    "active_edges": int(bridge.graph.adjacency.sum()),
+                    "parameter_count": bridge.graph.parameter_count,
+                    "action_policy_trained": bool(
+                        bridge.trainer.update_count or bridge.policy.episode_count
+                    ),
+                    "policy_episodes": bridge.policy.episode_count,
+                    "supervised_updates": bridge.trainer.update_count,
+                }
+            return {
+                "built": bool(nodes),
+                "ready": bool(nodes) and trained_nodes == len(nodes),
+                "brain": "gated-agent-network" if nodes else None,
+                "nodes": nodes,
+                "trained_nodes": trained_nodes,
+                "graph": graph,
+                "interface": {
+                    "input": {"type": "text", "max_characters": MAX_PROMPT_CHARACTERS},
+                    "output": {"type": "text"},
+                    "inspectable_state": ["messages", "latents", "action_logits"],
+                },
+                "backbone": (
+                    "local-pretrained-causal-lm"
+                    if self.backbone is not None
+                    else "scratch-character-rnn"
+                ),
+            }
+
+    def master_chat(
+        self,
+        prompt: str,
+        *,
+        max_new_tokens: int = 240,
+    ) -> dict[str, Any]:
+        with self.lock:
+            if not self.agent_network.nodes:
+                raise RuntimeError("build at least one agent node before using the master brain")
+            return self._chat_with_agent_graph(prompt, max_new_tokens=max_new_tokens)
+
     def teach(self, prompt: str, response: str) -> dict[str, Any]:
         if not isinstance(prompt, str) or not isinstance(response, str):
             raise TypeError("prompt and response must be strings")
@@ -439,21 +487,13 @@ class StudioService:
         if len(prompt) > MAX_PROMPT_CHARACTERS:
             raise ValueError(f"prompt must not exceed {MAX_PROMPT_CHARACTERS} characters")
         with self.lock:
+            if self.agent_network.nodes:
+                return self._chat_with_agent_graph(prompt, max_new_tokens=max_new_tokens)
             match = self.memory.retrieve(prompt, min_similarity=0.75)
             if match:
                 response, similarity = match
                 return {"response": response, "source": "taught-example", "similarity": similarity}
             if self.backbone is not None:
-                if self.agent_network.nodes:
-                    bridge = self._get_agent_graph_bridge()
-                    result = bridge.think(prompt, max_new_tokens=max_new_tokens)
-                    return {
-                        "response": result["response"],
-                        "source": "local-pretrained-agent-graph",
-                        "messages": result["messages"],
-                        "action_logits": result["action_logits"],
-                        "communication": result["communication"],
-                    }
                 response = self.backbone.generate(
                     f"User: {prompt}\nAssistant:",
                     adapter_id="studio-chat",
@@ -470,6 +510,23 @@ class StudioService:
             if not response:
                 raise RuntimeError("The model generated an empty response; train it with more text and try again.")
             return {"response": response, "source": "local-model"}
+
+    def _chat_with_agent_graph(
+        self,
+        prompt: str,
+        *,
+        max_new_tokens: int,
+    ) -> dict[str, Any]:
+        bridge = self._get_agent_graph_bridge()
+        result = bridge.think(prompt, max_new_tokens=max_new_tokens)
+        return {
+            **result,
+            "source": (
+                "local-pretrained-agent-graph"
+                if self.backbone is not None
+                else "agent-network-brain"
+            ),
+        }
 
     def upload_training_file(self, payload: dict[str, Any]) -> dict[str, Any]:
         filename = payload.get("filename")
@@ -537,6 +594,11 @@ class StudioRequestHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/health":
             self._send_json(200, self.service.health())
+        elif path == "/api/master":
+            try:
+                self._send_json(200, self.service.master_status())
+            except (RuntimeError, ValueError) as exc:
+                self._send_json(409, {"error": str(exc)})
         elif path == "/api/examples":
             with self.service.lock:
                 self._send_json(200, self.service.memory.to_dict())
@@ -572,6 +634,7 @@ class StudioRequestHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         routes = {
             "/api/chat",
+            "/api/master/chat",
             "/api/teach",
             "/api/train",
             "/api/upload",
@@ -595,6 +658,11 @@ class StudioRequestHandler(SimpleHTTPRequestHandler):
             payload = self._read_json()
             if path == "/api/chat":
                 result = self.service.chat(
+                    payload.get("prompt"),
+                    max_new_tokens=payload.get("max_new_tokens", 240),
+                )
+            elif path == "/api/master/chat":
+                result = self.service.master_chat(
                     payload.get("prompt"),
                     max_new_tokens=payload.get("max_new_tokens", 240),
                 )

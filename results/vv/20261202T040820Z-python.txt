@@ -1,0 +1,15 @@
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/test_data_ingestion.py _________________
+ImportError while importing test module '/workspaces/Node_network_Brna/tests/test_data_ingestion.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_data_ingestion.py:6: in <module>
+    from reportlab.pdfgen import canvas
+E   ModuleNotFoundError: No module named 'reportlab'
+=========================== short test summary info ============================
+ERROR tests/test_data_ingestion.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 deselected, 1 error in 0.77s

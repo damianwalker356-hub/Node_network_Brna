@@ -42,6 +42,21 @@ def test_user_language_agents_emit_bounded_role_conditioned_latents(tmp_path):
     assert np.linalg.norm(message.latent) <= 0.75 + 1e-8
 
 
+@pytest.mark.req("R-AGENT-GRAPH-01")
+def test_seeded_agent_configuration_reproduces_latents_across_builds(tmp_path):
+    """R-AGENT-GRAPH-01: stable agent settings produce the same latent projection."""
+    first = _trained_agent_network(tmp_path / "first")
+    second = _trained_agent_network(tmp_path / "second")
+    first_nodes = first.bounded_latent_nodes(latent_size=8)
+    second_nodes = second.bounded_latent_nodes(latent_size=8)
+
+    for first_node, second_node in zip(first_nodes, second_nodes, strict=True):
+        np.testing.assert_array_equal(
+            first_node.encode_text("same input"),
+            second_node.encode_text("same input"),
+        )
+
+
 @pytest.mark.req("R-AGENT-GRAPH-02")
 def test_differentiable_graph_trainer_updates_edge_gates_and_persists(tmp_path):
     """R-AGENT-GRAPH-02: train gated directed links from supervised task labels."""
