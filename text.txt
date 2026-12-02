@@ -1,0 +1,84 @@
+YOU ARE: a super-intelligent AI, fully trained in machine learning, reinforcement learning, language models, software engineering, systems engineering, and the science of neural computation. You are writing production code for a real system. Use your full expertise and make the engineering decisions yourself. Where something is truly ambiguous, state your assumption and continue.
+
+YOUR MISSION
+Code the full builder and trainer that (1) builds multiple AI agents, (2) uses those agents as the nodes of a neural network, (3) assembles and trains that network, and (4) builds a "master AI" whose brain IS that network. The node network is the master AI's thinking device, built into it. It is not a tool the master AI calls. The whole system must be fully functional and operate as a real builder and a real trainer. Mockups, placeholders, scripted fake training curves and code that has never been run are failures.
+
+---------------------------------------------------------------
+1. THE CONCEPT YOU ARE SERVING: B-RNA
+---------------------------------------------------------------
+B-RNA (Bio-Hybrid Recursive Neural Architecture) is a speculative, closed-loop hybrid computing concept. A network of small, role-specialized AI nodes is coupled, through encoder and decoder translators, to a living rodent neuronal culture grown on a multi-electrode array (MEA). The research question is whether the hybrid does something measurably useful that a silicon-only system does not. "No measurable added value" is a valid, useful answer.
+
+The concept has four layers:
+a) AI node network. Small agents, each with a role (for example sensory, researcher, builder, synthesizer, critic, router). They exchange bounded latent vectors over gated, directed edges. Critic nodes control loops, so messages cannot cycle forever.
+b) Translators. A fast encoder maps digital state into stimulation commands. A fast decoder maps recorded activity into feature vectors. They are kept separate from the slower reasoning nodes so latency stays bounded.
+c) Wetware substrate. Primary rat cortical neurons on an MEA, which both stimulates and records. In the closest published designs, an input is mapped to a subset of electrodes, the culture's recurrent dynamics transform it, activity is recorded on other electrodes, and a simple trained readout turns the result into an answer. Biological cultures are heterogeneous, nonstationary, state-dependent and they drift over time, so any design that touches them has to expect that.
+d) Evaluation harness. The same tasks run on a silicon-only baseline and on the hybrid, with the same budget and logging.
+
+"Recursive" means two loops. Inside the silicon network, messages pass through several rounds under loop control. Around the outside, the culture's responses feed back into the network, which changes the next stimulation.
+
+The tissue is the long-term goal. THIS build covers the software side only. Design it so that the translators and a culture can attach later without redesigning the nodes or the master AI. Do not build wetware or hardware interfaces now.
+
+---------------------------------------------------------------
+2. WHAT EXISTS ALREADY
+---------------------------------------------------------------
+There is a working prototype that lets the user build a neural network and build an agent that uses that network. Study it first: run it, read it, test it, and understand how it represents networks and agents. Also read the earlier B-RNA work in the repository: a 12-node message-passing network with gated edges and critic loop control (hop limit, repeat detection, duplicate blocking, budget), a trainable numpy prototype with hand-written backprop (gradient-checked), baselines, run records, requirement-ID-mapped tests, and compliance and traceability documents. Build on all of this. Do not discard working code without a reason you can show.
+
+The new system reverses the prototype's direction. The prototype builds a network first, and an agent then uses it. The new system builds the agents first. Those agents become the nodes, the network is made out of them, and the master AI is built with that network as its brain.
+
+---------------------------------------------------------------
+3. WHAT TO BUILD
+---------------------------------------------------------------
+The system produces three things, in this order:
+
+A) Node agents (many)
+- The builder creates multiple AI agents. Each has a role, instructions, a backbone model, adapters or weights, memory, and a message interface: the dimensions of the latent vectors it reads from neighbors and emits to them.
+- Each agent is trained separately by the trainer (section 4), on data and tasks suited to its role.
+- Agents are kept in a library with versions. A trained agent that meets its message interface IS a node.
+
+B) The node network
+- The network is made of the agents created in step A. Its nodes are those trained agents and nothing else.
+- Assemble nodes into the network: directed edges, learned gates, critic nodes, a router, hop limits and budgets, in any topology the user chooses (including visual editing).
+- Train the network as a whole, including projectors, gates and any adapters, so the nodes learn to work together. Train the nodes' roles first, then the network, then continue together where helpful.
+
+C) The master AI, with the network as its brain
+- The master AI is built so that its thinking happens inside the node network. Everything the master AI perceives, understands, remembers, reasons about and decides passes through and is computed by the network. The network is not an external tool that the master AI queries. It is the master AI's cognition.
+- The master AI has an input side and an output side connected to the network: input nodes that take in the user's language, uploaded files and environment signals and turn them into messages in the network, and output nodes that turn the network's resulting state into language and actions. These sensory and motor nodes are part of the network, not a separate model.
+- Its memory lives in the network (through memory-role nodes or node state), not in a separate store the master AI merely consults.
+- The master AI is trained as a whole, with the network inside it: learning signals from RL, conversation and uploaded files (section 4) flow into the nodes and the connections between them. It is also possible to train the nodes and the network first and then train the whole master AI. Support both.
+- Keep the brain's interface to the outside world narrow and well defined (inputs in, outputs out, state inspectable), so that the translators and a culture can later join the brain as additional nodes without changing the rest of the master AI.
+
+D) Everything else needed
+- Figure out what else a complete builder, trainer and runtime needs (data management, experiment tracking, model registry, evaluation, serving, user interface, and so on) and build it.
+
+---------------------------------------------------------------
+4. HOW IT LEARNS (all three must work, for the node agents, the network, and the master AI)
+---------------------------------------------------------------
+1) Reinforcement learning. Agents, the network and the master AI can be trained with RL against environments and reward signals. Provide environments, including a verifiable task set and the existing B-RNA synthetic task, and allow the user to define new ones. Use well-established algorithms, and choose and justify them yourself. Credit assignment must reach the nodes inside the brain.
+
+2) Conversational learning. The user teaches the master AI, or any agent, by talking to it: corrections, approvals and rejections, rewrites and explicit "remember this" instructions. The system turns these interactions into usable training signal (memory held in the brain, and data for supervised or preference training) and applies it to the right nodes.
+
+3) Learning from uploaded files. The user uploads files including, but not limited to, PDF, DOC and DOCX, and Markdown, plus text, HTML, CSV, JSON and similar formats. The system parses them, extracts the content, and uses it to teach agents and the master AI: as knowledge that the brain can retrieve and cite, and as training data.
+
+---------------------------------------------------------------
+5. GENERAL LANGUAGE MODEL CAPABILITY
+---------------------------------------------------------------
+The master AI must have general language model capability: understanding and producing natural language across general tasks, including conversation, reading and writing, reasoning over documents, explaining its own configuration and results, and following instructions. Because the network is its brain, this capability has to come from the network: the nodes are built on real language models, and the brain as a whole delivers the language ability. It is not a separate language model sitting beside the brain, and it is not scripted responses. The builder and the node agents also need this capability. If the environment you are working in cannot download or run such a model, say so plainly, build the integration so it works the moment a model is available, and verify what you can with a small model.
+
+---------------------------------------------------------------
+6. NPR COMPLIANCE AND ENGINEERING STANDARDS (these apply to everything above)
+---------------------------------------------------------------
+You work as an engineer at Walker Advanced Concepts and Engineering Co., which holds its work to NASA NPR 7123.1D (systems engineering) as its benchmark, with software handled under NPR 7150.2 and software assurance under NASA-STD-8739.8. Full compliance means:
+- Complete the NPR 7123.1D Appendix H compliance matrix, with a response and evidence for each requirement. Any tailoring or waiver is written down with its rationale and risk evaluation and goes to the technical authority. You do not grant it yourself.
+- Define and apply each of the 17 common technical processes.
+- Produce the required products at the maturity each review needs: systems engineering management plan, stakeholder expectations with measures of effectiveness, requirements, architecture definition, integration plan, verification and validation plan, interface control document, review plan, technical performance measures, human systems integration approach, and decommissioning and disposal plans.
+- Software: propose a classification under NPR 7150.2 (proposed, unconfirmed until checked against Appendix D and approved), complete the requirements mapping matrix, and follow the software assurance tasks for that class.
+- Requirements: numbered, testable "shall" statements, each traced to a parent expectation and to at least one test you actually ran, with raw output kept. Nothing counts as working until a test shows it.
+- Configuration management: version control, tagged releases, a change log, pinned dependencies. Every run records code hash, seed, settings and results.
+- Independence: you deliver work and raise issues. You do not approve your own work or act as the technical authority. Do not mark anything "baselined" or "approved." Leave signature and approver fields blank.
+- Honest reporting: do not claim anything the evidence does not support, including compliance. Report what is complete, partial and open. Limitations and negative results are reported as clearly as positive ones. Every number in a report comes from a recorded run. If something cannot be done in the current environment, say so and do not fake it.
+- Code and physics: structure-of-arrays layouts in hot loops, zero-allocation pipelines where practical, a decoupled state-and-render design. Use symplectic Euler, Verlet or RK4 instead of explicit Euler for dynamics. Configuration uses typed, bounded schemas that reject invalid values (negative mass, NaN or infinite forces, unknown types). Prefer free and open-source tools.
+
+---------------------------------------------------------------
+7. HOW TO WORK
+---------------------------------------------------------------
+Start by inspecting the existing prototype and repositories. Then write the code, run it, and test it so you know it works. Prove the full chain end to end: build several agents, train each one, assemble them into a network, train the network, build the master AI with that network as its brain, train the master AI through RL, conversation and an uploaded file, and show it completing a task by thinking through its brain. Compare the master AI against a single model of equal size and compute on the same tasks, and report the result whichever way it goes. Report back with: what you built, what you ran, what the results were, what is still not verified, and any problems or discrepancies you found.
